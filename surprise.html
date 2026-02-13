@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Gift for Someone Special</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #ffa502;
+            --dark: #2f3542;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; font-family: 'Poppins', sans-serif;
+            background: #000;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Animated Canvas Background */
+        #bg-canvas {
+            position: fixed; top: 0; left: 0; z-index: 1;
+        }
+
+        /* Creative Custom Modal */
+        #customAlert {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000; backdrop-filter: blur(15px);
+        }
+
+        .modal-card {
+            background: white; padding: 40px; border-radius: 40px;
+            text-align: center; width: 300px;
+            box-shadow: 0 20px 50px rgba(255, 71, 87, 0.3);
+            border: 4px solid var(--primary);
+        }
+
+        input {
+            width: 80%; padding: 15px; margin: 20px 0; border-radius: 15px;
+            border: 2px solid #eee; text-align: center; font-size: 1rem;
+        }
+
+        .btn-magic {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white; border: none; padding: 12px 30px; border-radius: 50px;
+            font-weight: 600; cursor: pointer; transform: scale(1); transition: 0.3s;
+        }
+
+        .btn-magic:hover { transform: scale(1.1); }
+
+        /* Waterfall Cards */
+        .container { position: relative; z-index: 10; width: 85%; max-width: 450px; }
+
+        .message-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2);
+            padding: 40px; border-radius: 30px; color: white;
+            text-align: center; display: none;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .active { display: block; animation: appear 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes appear {
+            0% { opacity: 0; transform: translateY(50px) rotate(-5deg) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+        }
+
+        /* Finale Styling */
+        .valentine-title {
+            font-family: 'Dancing Script', cursive; font-size: 3.5rem;
+            background: linear-gradient(to right, #ff4757, #ffa502);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .bouquet-box { font-size: 6rem; filter: drop-shadow(0 0 15px rgba(255,255,255,0.5)); }
+
+        .sparkle {
+            position: absolute; pointer-events: none;
+            background: white; border-radius: 50%;
+            animation: sparkleAnim 1s linear forwards;
+        }
+
+        @keyframes sparkleAnim {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body onclick="handleClick(event)">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="customAlert">
+        <div class="modal-card" id="modalBox">
+            <h2 style="color: var(--dark); margin:0;">Magic Entry ✨</h2>
+            <p style="color: #666;">Who is ready for a surprise?</p>
+            <input type="text" id="nameInput" placeholder="Your Name">
+            <br>
+            <button class="btn-magic" onclick="handleStart()">Unlock Surprise</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="msg1" class="message-card">
+            <h3 style="letter-spacing: 2px; color: var(--secondary);">FIRSTLY...</h3>
+            <p style="font-size: 1.2rem;">Thank you, <b class="user-name"></b>, for your <b>valuable and precious time</b>.</p>
+            <p>Thank you for your ears to listen and for <b>never judging me</b>. You are rare. ✨</p>
+        </div>
+
+        <div id="msg2" class="message-card">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🌠</div>
+            <h2 style="margin:0;">Success Looks Good on You!</h2>
+            <p>Congratulations on everything you've achieved lately. I'm so proud to see you shine.</p>
+        </div>
+
+        <div id="msg3" class="message-card">
+            <h2 style="color: #70a1ff;">Motivation & Support</h2>
+            <p>Thank you for being my <b>anchor</b>. Your support is the fuel that keeps me moving forward.</p>
+        </div>
+
+        <div id="msg4" class="message-card">
+            <span class="valentine-title">Happy Valentine's</span>
+            <div class="bouquet-box">💐</div>
+            <p style="font-style: italic; font-size: 0.95rem; line-height: 1.6;">
+                "Not just for lovers, but for the cute people I have who explain the true meaning of a friend."
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let step = 0;
+        let userName = "";
+
+        // Background Animation Logic
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        function handleStart() {
+            userName = document.getElementById('nameInput').value || "Friend";
+            document.querySelectorAll('.user-name').forEach(el => el.innerText = userName);
+            
+            const modalBox = document.getElementById('modalBox');
+            modalBox.innerHTML = `
+                <h2 style="color: var(--primary);">🎊 Success!</h2>
+                <p>Congratulations! You are successfully ready to see your surprise, ${userName}.</p>
+                <button class="btn-magic" onclick="closeModal()">Enter Waterfall</button>
+            `;
+        }
+
+        function closeModal() {
+            document.getElementById('customAlert').style.display = 'none';
+            nextStep();
+        }
+
+        function handleClick(e) {
+            if (userName === "" || document.getElementById('customAlert').style.display !== 'none') return;
+            
+            // Create sparkles on click
+            for(let i=0; i<8; i++) createSparkle(e.pageX, e.pageY);
+            
+            nextStep();
+        }
+
+        function nextStep() {
+            step++;
+            const cards = document.querySelectorAll('.message-card');
+            if (step <= cards.length) {
+                cards.forEach(c => c.classList.remove('active'));
+                document.getElementById(`msg${step}`).classList.add('active');
+                if (step === 4) triggerPoppers();
+            }
+        }
+
+        function createSparkle(x, y) {
+            const s = document.createElement('div');
+            s.className = 'sparkle';
+            s.style.left = x + 'px';
+            s.style.top = y + 'px';
+            const size = Math.random() * 10 + 5;
+            s.style.width = size + 'px';
+            s.style.height = size + 'px';
+            s.style.background = `hsl(${Math.random() * 360}, 100%, 70%)`;
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1000);
+        }
+
+        // Final Celebration
+        function triggerPoppers() {
+            // Intense Background Change
+            canvas.style.transition = "background 2s";
+            canvas.style.background = "radial-gradient(circle, #2f3542 0%, #000 100%)";
+            
+            // Particle burst
+            for(let i=0; i<150; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    createSparkle(x, y);
+                }, i * 10);
+            }
+        }
+
+        // Mouse Trail Tool
+        window.addEventListener('mousemove', (e) => {
+            if(Math.random() > 0.8) createSparkle(e.pageX, e.pageY);
+        });
+    </script>
+</body>
+</html>
